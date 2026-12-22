@@ -83,6 +83,19 @@ class ROLE_MAIN(Cog_Extension):
         )
         return await step.send(f"成功編輯角色{name}，呼叫方式：{call}")
 
+    @_group.command(name="刪除", description="刪除角色")
+    async def _delete(
+        self,
+        interaction: discord.Interaction,
+        target: str,
+    ):
+        step = Interaction(interaction)
+        await step.first_step()
+        await step.delete_one(
+            feature="role", query={"name": target, "user_id": step.user_id}
+        )
+        return await step.send(f"{target}刪除成功")
+
 
 async def setup(bot: Bot):
     await bot.add_cogs(ROLE_MAIN)
