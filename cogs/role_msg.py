@@ -1,6 +1,16 @@
 # cogs.role_msg.py
-from core_old import *
-from core_old import constant
+import discord
+from discord.ext import commands
+from core import Cog_Extension, Bot
+from core.commands import Message
+
+FEATURE = "message"
+ID = "id"
+NAME = "name"
+CALL = "call"
+URL = "url"
+USER_ID = "user_id"
+GUILD_ID = "guild_id"
 
 
 class ROLE_MSG(Cog_Extension):
@@ -12,6 +22,7 @@ class ROLE_MSG(Cog_Extension):
         parts = message.content.split(maxsplit=1)
         if len(parts) != 2:
             return
+        reply_prefix = ""
         if message.reference and message.reference.message_id:
             try:
                 ref_msg = (
@@ -23,10 +34,8 @@ class ROLE_MSG(Cog_Extension):
                     if len(ref_msg.content)>30 
                     else ref_msg.content)}](<{ref_msg.jump_url}>)\n"
             except Exception:
-                reply_prefix = f"-# > {UNKNOWN}\n"
-        else:
-            reply_prefix = ""
-        await step.webhook_send(f"{reply_prefix}{parts[1]}", parts[0])
+                reply_prefix = f"-# > 未知\n"
+        return await step.webhook_send(f"{reply_prefix}{parts[1]}", parts[0])
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
@@ -38,10 +47,9 @@ class ROLE_MSG(Cog_Extension):
 
     @commands.Cog.listener()
     async def on_message_delete(self, message: discord.Message):
-        step = Message(self.db, message)
         if not message.webhook_id:
             return
-        return await step.bulk_write(DeleteOne(constant.MESSAGE, ID=step.message_id))
+        return self.db.delete_one(feature=FEATURE, query={}, id=message.id)
 
 
 async def setup(bot: Bot):

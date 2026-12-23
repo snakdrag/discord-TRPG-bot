@@ -1,9 +1,16 @@
 # cogs.role.py
 import discord
-from discord.ext import commands
 from discord import app_commands
-from core import *
+from core import Cog_Extension, Bot
 from core.commands import Interaction
+
+FEATURE = "role"
+ID = "id"
+NAME = "name"
+CALL = "call"
+URL = "url"
+USER_ID = "user_id"
+GUILD_ID = "guild_id"
 
 
 class ROLE_MAIN(Cog_Extension):
@@ -21,23 +28,23 @@ class ROLE_MAIN(Cog_Extension):
     ):
         step = Interaction(interaction)
         await step.first_step()
-        roles = await step.find(feature="role", query={"user_id": step.user_id})
-        if name in [r["name"] for r in roles]:
+        roles = await self.db.find(feature=FEATURE, query={USER_ID: step.user_id})
+        if name in [r[NAME] for r in roles]:
             return await step.send(f"名稱「{name}」已存在")
-        if call in [r["call"] for r in roles]:
+        if call in [r[CALL] for r in roles]:
             return await step.send(f"呼叫方式「{call}」已存在")
         url = str(interaction.user.display_avatar.url)
         if image is not None:
             url = image.url
         elif image_url is not None:
             url = image_url
-        await step.insert_one(
-            feature="role",
+        await self.db.insert_one(
+            feature=FEATURE,
             document={
-                "name": name,
-                "call": call,
-                "url": url,
-                "user_id": step.user_id,
+                NAME: name,
+                CALL: call,
+                URL: url,
+                USER_ID: step.user_id,
             },
         )
         return await step.send(f"成功新增角色{name}，呼叫方式：{call}")
@@ -54,29 +61,29 @@ class ROLE_MAIN(Cog_Extension):
     ):
         step = Interaction(interaction)
         await step.first_step()
-        role = await step.find_one(
-            feature="role", query={"name": target, "user_id": step.user_id}
+        role = await self.db.find_one(
+            feature=FEATURE, query={NAME: target, USER_ID: step.user_id}
         )
-        role_id = role["id"]
-        roles = await step.find("role", {"user_id": step.user_id})
-        if name in [r["name"] for r in roles if r["id"] != role_id]:
+        role_id = role[ID]
+        roles = await self.db.find(feature=FEATURE, query={USER_ID: step.user_id})
+        if name in [r[NAME] for r in roles if r[ID] != role_id]:
             return await step.send(f"名稱「{name}」已存在")
-        if call in [r["call"] for r in roles if r["id"] != role_id]:
+        if call in [r[CALL] for r in roles if r[ID] != role_id]:
             return await step.send(f"呼叫方式「{call}」已存在")
-        url = role["url"]
+        url = role[URL]
         if image is not None:
             url = image.url
         elif image_url is not None:
             url = image_url
-        await step.update_one(
-            feature="role",
+        await self.db.update_one(
+            feature=FEATURE,
             query={},
             update={
                 "$set": {
-                    "name": name,
-                    "call": call,
-                    "url": url,
-                    "user_id": step.user_id,
+                    NAME: name or target,
+                    CALL: call or role[call],
+                    URL: url,
+                    USER_ID: step.user_id,
                 }
             },
             id=role_id,
@@ -91,8 +98,8 @@ class ROLE_MAIN(Cog_Extension):
     ):
         step = Interaction(interaction)
         await step.first_step()
-        await step.delete_one(
-            feature="role", query={"name": target, "user_id": step.user_id}
+        await self.db.delete_one(
+            feature=FEATURE, query={NAME: target, USER_ID: step.user_id}
         )
         return await step.send(f"{target}刪除成功")
 

@@ -5,6 +5,15 @@ import discord
 from discord.utils import MISSING
 from typing import Any
 
+MESSAGE = "message"
+ROLE = "role"
+ID = "id"
+NAME = "name"
+CALL = "call"
+URL = "url"
+USER_ID = "user_id"
+GUILD_ID = "guild_id"
+
 
 class Addon:
     def __init__(
@@ -36,69 +45,6 @@ class Addon:
             )
         else:
             return
-
-    async def find_one(
-        self,
-        feature: str,
-        query: dict,
-        *,
-        id: Any = None,
-    ):
-        return await self.db.find_one(feature=feature, query=query, id=id)
-
-    async def find(
-        self,
-        feature: str,
-        query: dict,
-    ):
-        return await self.db.find(feature=feature, query=query)
-
-    async def insert_one(
-        self,
-        feature: str,
-        document: dict,
-    ):
-        return await self.db.insert_one(feature=feature, document=document)
-
-    async def update_one(
-        self,
-        feature: str,
-        query: dict,
-        update: dict,
-        upsert: bool = False,
-        *,
-        id: Any = None,
-    ):
-        return await self.db.update_one(
-            feature=feature, query=query, update=update, upsert=upsert, id=id
-        )
-
-    async def update_many(
-        self,
-        feature: str,
-        query: dict,
-        update: dict,
-        upsert: bool = False,
-    ):
-        return await self.db.update_many(
-            feature=feature, query=query, update=update, upsert=upsert
-        )
-
-    async def delete_one(
-        self,
-        feature: str,
-        query: dict,
-        *,
-        id: Any = None,
-    ):
-        return await self.db.delete_one(feature=feature, query=query, id=id)
-
-    async def delete_many(
-        self,
-        feature: str,
-        query: dict,
-    ):
-        return await self.db.delete_many(feature=feature, query=query)
 
 
 class Message(Addon):
@@ -140,8 +86,8 @@ class Message(Addon):
         return self.webhook
 
     async def webhook_send(self, content: str, call: str):
-        role: dict = await self.find_one(
-            feature="role", query={"call": call, "user_id": self.user_id}
+        role: dict = await self.db.find_one(
+            feature=ROLE, query={CALL: call, USER_ID: self.user_id}
         )
         if not role:
             return False
@@ -150,13 +96,13 @@ class Message(Addon):
             content=content,
             thread=self.thread,
             wait=True,
-            username=role.get("name", "未知"),
-            avatar_url=role.get("url", MISSING),
+            username=role.get(NAME, "未知"),
+            avatar_url=role.get(URL, MISSING),
         )
         await self.message.delete()
-        await self.update_one(
-            feature="message",
-            query={"id": message.id, "user_id": self.user_id},
+        await self.db.insert_one(
+            feature=MESSAGE,
+            query={ID: message.id, USER_ID: self.user_id},
             upsert=True,
         )
         return True
@@ -170,7 +116,7 @@ class Message(Addon):
     async def webhook_delete(self):
         self.webhook = self.webhook or await self.webhook_get()
         await self.webhook.delete_message(self.message_id, thread=self.thread)
-        await self.delete_one(feature="message", query={"id": self.message_id})
+        await self.db.delete_one(feature=MESSAGE, query={}, id=self.message_id)
 
 
 class Interaction(Addon):
