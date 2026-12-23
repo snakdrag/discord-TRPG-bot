@@ -1,18 +1,9 @@
 # cogs.role_cmd.py
-from core import Cog_Extension, Bot
 import discord
-from discord.ext import commands
 from discord import app_commands
+from core.constant import *
+from core import Cog_Extension, Bot
 from core.commands import Interaction, Message, EditMessageModal
-
-MESSAGE = "message"
-ROLE = "role"
-ID = "id"
-NAME = "name"
-CALL = "call"
-URL = "url"
-USER_ID = "user_id"
-GUILD_ID = "guild_id"
 
 
 class ROLE_CMD(Cog_Extension):

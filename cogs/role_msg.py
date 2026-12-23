@@ -1,16 +1,9 @@
 # cogs.role_msg.py
 import discord
 from discord.ext import commands
+from core.constant import *
 from core import Cog_Extension, Bot
 from core.commands import Message
-
-FEATURE = "message"
-ID = "id"
-NAME = "name"
-CALL = "call"
-URL = "url"
-USER_ID = "user_id"
-GUILD_ID = "guild_id"
 
 
 class ROLE_MSG(Cog_Extension):
@@ -49,7 +42,7 @@ class ROLE_MSG(Cog_Extension):
     async def on_message_delete(self, message: discord.Message):
         if not message.webhook_id:
             return
-        return self.db.delete_one(feature=FEATURE, query={}, id=message.id)
+        return self.db.delete_one(feature=MESSAGE, query={}, id=message.id)
 
 
 async def setup(bot: Bot):

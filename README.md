@@ -5,48 +5,68 @@
 // 屬性計算只取當前值，最大值只受物品裝備影響
 
 id：
+guild_id:
 properties: list[dict]
-> max: list[int]
-> now: list[int]
-> basic: list[int]
+```
+name: str
+max: list[int]
+now: list[int]
+basic: list[int]
+```
 rules: str
+
+playerData
+
+id:
+name: str
+user_id:
+
+skills: list[dict]
+```
+name: str
+comment: str
+effect: str // 主動效果描述
+influence: str // 主動效果執行
+passiveEffect: str // 被動效果描述
+passiveInfluence: str // 被動效果執行
+cooldown: int
+```
+states: list[dict]
+```
+name: str
+comment: str
+passiveEffect: str // 被動效果描述
+passiveInfluence: str // 被動效果執行
+cooldown: int
+```
+items: list[dict]
+```
+name: str
+comment: str
+effect: str // 主動效果描述
+influence: str // 主動效果執行
+passiveEffect: str // 被動效果描述
+passiveInfluence: str // 被動效果執行
+durability: int
+```
+armors: list[dict]
+```
+name: str
+comment: str
+effect: str // 主動效果描述
+influence: str // 主動效果執行
+passiveEffect: str // 被動效果描述
+passiveInfluence: str // 被動效果執行
+durability: int
+```
 
 roleData
 
 id：
 name: str
 call: str
-image: str
-skills: list[dict]
-> name: str
-> comment: str
-> effect: str // 主動效果描述
-> influence: str // 主動效果執行
-> passiveEffect: str // 被動效果描述
-> passiveInfluence: str // 被動效果執行
-> cooldown: int
-states: list[dict]
-> name: str
-> comment: str
-> passiveEffect: str // 被動效果描述
-> passiveInfluence: str // 被動效果執行
-> cooldown: int
-items: list[dict]
-> name: str
-> comment: str
-> effect: str // 主動效果描述
-> influence: str // 主動效果執行
-> passiveEffect: str // 被動效果描述
-> passiveInfluence: str // 被動效果執行
-> durability: int
-armors: list[dict]
-> name: str
-> comment: str
-> effect: str // 主動效果描述
-> influence: str // 主動效果執行
-> passiveEffect: str // 被動效果描述
-> passiveInfluence: str // 被動效果執行
-> durability: int
+url: str
+user_id:
 
 // 耐久為可累積承受的傷害總量與造成的傷害總量最大值
 

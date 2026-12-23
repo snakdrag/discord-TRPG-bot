@@ -1,16 +1,9 @@
 # cogs.role.py
 import discord
 from discord import app_commands
+from core.constant import *
 from core import Cog_Extension, Bot
 from core.commands import Interaction
-
-FEATURE = "role"
-ID = "id"
-NAME = "name"
-CALL = "call"
-URL = "url"
-USER_ID = "user_id"
-GUILD_ID = "guild_id"
 
 
 class ROLE_MAIN(Cog_Extension):
@@ -28,7 +21,7 @@ class ROLE_MAIN(Cog_Extension):
     ):
         step = Interaction(interaction)
         await step.first_step()
-        roles = await self.db.find(feature=FEATURE, query={USER_ID: step.user_id})
+        roles = await self.db.find(feature=ROLE, query={USER_ID: step.user_id})
         if name in [r[NAME] for r in roles]:
             return await step.send(f"名稱「{name}」已存在")
         if call in [r[CALL] for r in roles]:
@@ -39,7 +32,7 @@ class ROLE_MAIN(Cog_Extension):
         elif image_url is not None:
             url = image_url
         await self.db.insert_one(
-            feature=FEATURE,
+            feature=ROLE,
             document={
                 NAME: name,
                 CALL: call,
@@ -62,10 +55,10 @@ class ROLE_MAIN(Cog_Extension):
         step = Interaction(interaction)
         await step.first_step()
         role = await self.db.find_one(
-            feature=FEATURE, query={NAME: target, USER_ID: step.user_id}
+            feature=ROLE, query={NAME: target, USER_ID: step.user_id}
         )
         role_id = role[ID]
-        roles = await self.db.find(feature=FEATURE, query={USER_ID: step.user_id})
+        roles = await self.db.find(feature=ROLE, query={USER_ID: step.user_id})
         if name in [r[NAME] for r in roles if r[ID] != role_id]:
             return await step.send(f"名稱「{name}」已存在")
         if call in [r[CALL] for r in roles if r[ID] != role_id]:
@@ -76,7 +69,7 @@ class ROLE_MAIN(Cog_Extension):
         elif image_url is not None:
             url = image_url
         await self.db.update_one(
-            feature=FEATURE,
+            feature=ROLE,
             query={},
             update={
                 "$set": {
@@ -99,7 +92,7 @@ class ROLE_MAIN(Cog_Extension):
         step = Interaction(interaction)
         await step.first_step()
         await self.db.delete_one(
-            feature=FEATURE, query={NAME: target, USER_ID: step.user_id}
+            feature=ROLE, query={NAME: target, USER_ID: step.user_id}
         )
         return await step.send(f"{target}刪除成功")
 

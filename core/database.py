@@ -1,4 +1,5 @@
 # core.database.py
+from .constant import *
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorCollection
 from typing import Any
 
@@ -12,9 +13,9 @@ class DataBase:
             self.role: AsyncIOMotorCollection = self.db.role
             self.message: AsyncIOMotorCollection = self.db.message
             self._registry: dict[str, AsyncIOMotorCollection] = {
-                "card": self.card,
-                "role": self.role,
-                "message": self.message,
+                CARD: self.card,
+                ROLE: self.role,
+                MESSAGE: self.message,
             }
         except Exception as e:
             print(f"資料庫加載失敗:{e}")
@@ -43,7 +44,7 @@ class DataBase:
     ):
         collection: AsyncIOMotorCollection = self._registry[feature]
         if id is not None:
-            return await collection.find_one({"id": id})
+            return await collection.find_one({ID: id})
         return await collection.find_one(query)
 
     async def find(
@@ -83,7 +84,7 @@ class DataBase:
     ):
         collection: AsyncIOMotorCollection = self._registry[feature]
         if id is not None:
-            return await collection.update_one({"id": id}, update=update, upsert=upsert)
+            return await collection.update_one({ID: id}, update=update, upsert=upsert)
         return await collection.update_one(query, update=update, upsert=upsert)
 
     async def update_many(
@@ -105,7 +106,7 @@ class DataBase:
     ):
         collection: AsyncIOMotorCollection = self._registry[feature]
         if id is not None:
-            return await collection.delete_one({"id": id})
+            return await collection.delete_one({ID: id})
         return await collection.delete_one(query)
 
     async def delete_many(
