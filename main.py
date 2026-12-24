@@ -1,13 +1,14 @@
 # main.py
-from core_old import discord, commands, Bot, constant
-from core_old.system import load_folder, get_folder_path
-from dotenv import load_dotenv as _load_dotenv
-
-from os import getenv as _getenv
+import discord
+from discord.ext import commands
+from core import Bot
+from core.system import load_folder, get_folder_path
+from dotenv import load_dotenv
+from os import getenv
 
 folder = "cogs"
 folder_path = get_folder_path(folder=folder, file=__file__)
-_load_dotenv(f"{folder_path[:-4]}.bot.env")
+load_dotenv(f"{folder_path[:-4]}.bot.env")
 
 intents = discord.Intents.default()
 
@@ -21,7 +22,7 @@ bot = Bot(
     intents=intents,
     folder=folder,
     folder_path=folder_path,
-    url=_getenv("MONGO_URI"),
+    url=getenv("MONGO_URI"),
 )
 
 
@@ -40,11 +41,11 @@ async def _load(ctx: commands.Context, *extensions: str):
     for extension in extensions:
         try:
             await bot.load(f"{folder}.{extension}")
-            await ctx.send(f"Loaded **{extension}** {constant.SUCCESS}")
+            await ctx.send(f"Loaded **{extension}** 成功")
         except commands.ExtensionNotFound:
-            await ctx.send(f"**{extension}**{constant.NOT}{constant.FIND}")
+            await ctx.send(f"**{extension}**未找到")
         except Exception as e:
-            await ctx.send(f"Load **{extension}** {constant.FAILED}: ```{e}```")
+            await ctx.send(f"Load **{extension}** 失敗: ```{e}```")
 
 
 @bot.command(name="unload")
@@ -53,11 +54,11 @@ async def _unload(ctx: commands.Context, *extensions: str):
     for extension in extensions:
         try:
             await bot.unload_extension(f"{folder}.{extension}")
-            await ctx.send(f"Unloaded **{extension}** {constant.SUCCESS}")
+            await ctx.send(f"Unloaded **{extension}** 成功")
         except commands.ExtensionNotFound:
-            await ctx.send(f"**{extension}**{constant.NOT}{constant.FIND}")
+            await ctx.send(f"**{extension}**未找到")
         except Exception as e:
-            await ctx.send(f"Unload **{extension}** {constant.FAILED}: ```{e}```")
+            await ctx.send(f"Unload **{extension}** 失敗: ```{e}```")
 
 
 @bot.event
@@ -69,7 +70,7 @@ async def on_ready():
 
 def main():
     try:
-        bot.run(_getenv("TOKEN"))
+        bot.run(getenv("TOKEN"))
     except Exception as e:
         print(e)
     finally:

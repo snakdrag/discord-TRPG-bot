@@ -78,7 +78,6 @@ class ROLE_MAIN(Cog_Extension):
                     NAME: name or target,
                     CALL: call or role[call],
                     URL: url,
-                    USER_ID: step.user_id,
                 }
             },
             id=role_id,

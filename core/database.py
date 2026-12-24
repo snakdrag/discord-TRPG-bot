@@ -11,11 +11,13 @@ class DataBase:
             self.db = self.client["RCTRPG"]
             self.card: AsyncIOMotorCollection = self.db.card
             self.role: AsyncIOMotorCollection = self.db.role
+            self.player: AsyncIOMotorCollection = self.db.player
             self.message: AsyncIOMotorCollection = self.db.message
             self.attribute: AsyncIOMotorCollection = self.db.attribute
             self._registry: dict[str, AsyncIOMotorCollection] = {
                 CARD: self.card,
                 ROLE: self.role,
+                PLAYER: self.player,
                 MESSAGE: self.message,
                 ATTRIBUTE: self.attribute,
             }

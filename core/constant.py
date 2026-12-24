@@ -1,5 +1,6 @@
 CARD = "card"
 ROLE = "role"
+PLAYER = "player"
 MESSAGE = "message"
 ATTRIBUTE = "attribute"
 
