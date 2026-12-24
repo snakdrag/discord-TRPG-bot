@@ -14,3 +14,6 @@ GUILD_ID = "guild_id"
 NOW = "now"
 MAX = "max"
 BASIC = "basic"
+
+INT = "int"
+FLOAT = "float"
