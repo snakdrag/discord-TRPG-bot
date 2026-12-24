@@ -4,16 +4,22 @@
 
 // 屬性計算只取當前值，最大值只受物品裝備影響
 
+cardData
+
 id：
 guild_id:
-properties: list[dict]
-```
+rules: str
+
+attributeData
+
+id:
+guild_id:
 name: str
+default: int
+description: str
 max: list[int]
 now: list[int]
 basic: list[int]
-```
-rules: str
 
 playerData
 

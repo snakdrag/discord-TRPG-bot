@@ -1,7 +1,9 @@
 CARD = "card"
 ROLE = "role"
 MESSAGE = "message"
+ATTRIBUTE = "attribute"
 
+DESCRIPTION = "description"
 NAME = "name"
 CALL = "call"
 URL = "url"
@@ -14,6 +16,9 @@ GUILD_ID = "guild_id"
 NOW = "now"
 MAX = "max"
 BASIC = "basic"
+DEFAULT = "default"
+
+RULES = "rules"
 
 INT = "int"
 FLOAT = "float"

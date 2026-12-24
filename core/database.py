@@ -12,10 +12,12 @@ class DataBase:
             self.card: AsyncIOMotorCollection = self.db.card
             self.role: AsyncIOMotorCollection = self.db.role
             self.message: AsyncIOMotorCollection = self.db.message
+            self.attribute: AsyncIOMotorCollection = self.db.attribute
             self._registry: dict[str, AsyncIOMotorCollection] = {
                 CARD: self.card,
                 ROLE: self.role,
                 MESSAGE: self.message,
+                ATTRIBUTE: self.attribute,
             }
         except Exception as e:
             print(f"資料庫加載失敗:{e}")

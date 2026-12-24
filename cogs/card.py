@@ -1,67 +1,47 @@
 # cogs.card.py
-from core_old import *
-from core_old import constant
-
-_FEATURE = constant.CARD
+import discord
+from discord import app_commands
+from core.constant import *
+from core import Cog_Extension, Bot, Count_result
+from core.commands import Interaction
 
 
 class CARD_MAIN(Cog_Extension):
 
-    _group = app_commands.Group(name=_FEATURE, description=constant.ABOUT + _FEATURE)
+    _group = app_commands.Group(name="卡片", description="卡片相關指令")
 
-    @_group.command(name=constant.SET, description=constant.SET + _FEATURE)
+    @_group.command(name="設定", description="卡片設定")
     @app_commands.checks.has_permissions(manage_guild=True)
     @app_commands.default_permissions(administrator=True)
     @app_commands.describe(
-        description=constant.DESCRIPTION,
-        show=constant.SHOW,
-        include=constant.INCLUDE,
-    )
-    @app_commands.autocomplete(
-        include=Autocomplete.atc_card_guild_id,
+        rule="規則",
     )
     async def _set(
         self,
         interaction: discord.Interaction,
-        description: str,
-        show: bool = False,
-        include: str = None,
+        rules: str,
     ):
         step = Interaction(interaction)
         await step.first_step()
-        try:
-            await step.bulk_write(
-                UpdateOne(
-                    _FEATURE,
-                    {
-                        "$set": {
-                            constant.DESCRIPTION: description,
-                            constant.SHOW: show if include is not None else False,
-                            constant.INCLUDE: (
-                                int(include) if include.isdigit() else step.guild_id
-                            ),
-                        }
-                    },
-                    upsert=True,
-                    guild_id=step.guild_id,
-                )
-            )
-            return await step.send(f"{constant.DESCRIPTION}:\n{description}")
-        except AppError as e:
-            await step.send(e)
-        except Exception as e:
-            raise e
+        await self.db.update_one(
+            feature=CARD,
+            query={},
+            update={"$set": {RULES: rules, ID: step.guild_id}},
+            upsert=True,
+            id=step.guild_id,
+        )
+        return await step.send(f"規則:\n{rules}")
 
     @_group.command(
-        name=constant.ATTRIBUTE + constant.ADD,
-        description=_FEATURE + constant.ATTRIBUTE + constant.ADD,
+        name="屬性新增",
+        description="新增屬性",
     )
     @app_commands.checks.has_permissions(manage_guild=True)
     @app_commands.default_permissions(administrator=True)
     @app_commands.describe(
-        name=constant.NAME,
-        value=constant.VALUE,
-        description=constant.DESCRIPTION,
+        name="屬性名稱",
+        value="屬性預設數值（可為表達式）",
+        description="屬性描述",
     )
     async def _attribute_add(
         self,
@@ -72,94 +52,33 @@ class CARD_MAIN(Cog_Extension):
     ):
         step = Interaction(interaction)
         await step.first_step()
-        try:
-            num = Count_result.dnd_result(value)[1]
-            doc = await step.find_one(_FEATURE, guild_id=step.guild_id)
-            if doc and doc.get(constant.GUILD_ID, step.guild_id) != step.guild_id:
-                return await step.send(f"資料引入中，禁止使用")
-            result = (
-                await step.bulk_write(
-                    UpdateOne(
-                        _FEATURE,
-                        {
-                            "$push": {
-                                constant.ATTRIBUTE: {
-                                    constant.NAME: name,
-                                    constant.VALUE: value,
-                                    constant.DESCRIPTION: description,
-                                }
-                            }
-                        },
-                        upsert=True,
-                        guild_id=step.guild_id,
-                        query_override={
-                            f"{constant.ATTRIBUTE}.{constant.NAME}": {"$ne": name}
-                        },
-                    )
-                )
-            )[_FEATURE]
-            if not result.upserted_count:
-                return await step.send(f"{name} {constant.EXIST}")
-            await step.bulk_write(
-                UpdateMany(
-                    constant.RACE,
-                    {
-                        "$push": {
-                            constant.ATTRIBUTE: {
-                                constant.NAME: name,
-                                constant.VALUE: value,
-                                constant.DESCRIPTION: description,
-                            }
-                        }
-                    },
-                    upsert=True,
-                    guild_id=step.guild_id,
-                    query_override={
-                        f"{constant.ATTRIBUTE}.{constant.NAME}": {"$ne": name}
-                    },
-                )
-            )
-            guilds = await step.db.find(_FEATURE, {constant.INCLUDE: step.guild_id})
-            guilds_ids = [guild[constant.GUILD_ID] for guild in guilds]
-            guilds_ids.append(step.guild_id)
-            await step.db.bulk_write(
-                *[
-                    UpdateMany(
-                        constant.PLAYER,
-                        {
-                            "$push": {
-                                constant.BASIC: num,
-                                constant.MAX: num,
-                                constant.NOW: num,
-                            }
-                        },
-                        guild_id=guild_id,
-                    )
-                    for guild_id in guilds_ids
-                ]
-            )
-            return await step.send(
-                f"{name}:{value} {constant.ADD}{constant.SUCCESS}\n{constant.DESCRIPTION}:\n{description}"
-            )
-        except AppError as e:
-            return await step.send(e)
-        except Exception as e:
-            raise e
+        Count_result.dnd_result(value)
+        if await self.db.find_one(
+            feature=ATTRIBUTE, query={NAME: name, GUILD_ID: step.guild_id}
+        ):
+            return await step.send(f"名為{name}的屬性已存在")
+        await self.db.insert_one(
+            feature=ATTRIBUTE,
+            document={
+                NAME: name,
+                DEFAULT: value,
+                DESCRIPTION: description,
+                GUILD_ID: step.guild_id,
+            },
+        )
+        return await step.send(f"{name}:{value} 新增成功\n描述：\n{description}")
 
     @_group.command(
-        name=constant.ATTRIBUTE + constant.CHANGE,
-        description=_FEATURE + constant.ATTRIBUTE + constant.CHANGE,
+        name="屬性編輯",
+        description="編輯屬性（數值編輯不影響已存在角色卡之屬性）",
     )
     @app_commands.checks.has_permissions(manage_guild=True)
     @app_commands.default_permissions(administrator=True)
     @app_commands.describe(
-        target=constant.ATTRIBUTE,
-        name=constant.NAME,
-        value=constant.VALUE,
-        description=constant.DESCRIPTION,
-    )
-    @app_commands.autocomplete(
-        target=Autocomplete.atc_card_attribute_name,
+        target="目標屬性",
+        name="新屬性名稱",
+        value="新屬性數值",
+        description="新屬性描述",
     )
     async def _attribute_change(
         self,
@@ -171,63 +90,38 @@ class CARD_MAIN(Cog_Extension):
     ):
         step = Interaction(interaction)
         await step.first_step()
-        try:
-            Count_result.dnd_result(value)[1]
-            doc = await step.find_one(_FEATURE, guild_id=step.guild_id)
-            if doc and doc.get(constant.GUILD_ID, step.guild_id) != step.guild_id:
-                return await step.send(f"資料引入中，禁止使用")
-            _query = {}
+        Count_result.dnd_result(value)
+        attribute = await self.db.find_one(
+            feature=ATTRIBUTE, query={NAME: target, GUILD_ID: step.guild_id}
+        )
+        if not attribute:
+            return await step.send("查無目標屬性")
 
-            def _quick_query(key_, value_):
-                if value_:
-                    _query[f"{constant.ATTRIBUTE}.$.{key_}"] = value_
-
-            _quick_query(constant.NAME, name)
-            _quick_query(constant.VALUE, value)
-            _quick_query(constant.DESCRIPTION, description)
-            if not _query:
-                return await step.send("你想改什麼？")
-            result = (
-                await step.bulk_write(
-                    UpdateOne(
-                        _FEATURE,
-                        {"$set": _query},
-                        query_override={
-                            f"{constant.ATTRIBUTE}.{constant.NAME}": target
-                        },
-                        guild_id=step.guild_id,
-                    )
-                )
-            )[_FEATURE]
-            if result.modified_count == 0:
-                return await step.send(f"{target} {constant.NOT}{constant.EXIST}")
-            await step.bulk_write(
-                UpdateMany(
-                    constant.RACE,
-                    {"$set": _query},
-                    query_override={f"{constant.ATTRIBUTE}.{constant.NAME}": target},
-                    guild_id=step.guild_id,
-                )
-            )
-            return await step.send(
-                f"{name or target} {constant.CHANGE}{constant.SUCCESS}"
-            )
-        except AppError as e:
-            return await step.send(e)
-        except Exception as e:
-            raise e
+        if await self.db.find_one(
+            feature=ATTRIBUTE, query={NAME: name, GUILD_ID: step.guild_id}
+        ):
+            return await step.send(f"名為{name}的屬性已存在")
+        await self.db.update_one(
+            feature=ATTRIBUTE,
+            query={NAME: target, GUILD_ID: step.guild_id},
+            update={
+                "$set": {
+                    NAME: name or target,
+                    DEFAULT: value or attribute[DEFAULT],
+                    DESCRIPTION: description or attribute[DESCRIPTION],
+                }
+            },
+        )
+        return await step.send(f"{name or target}編輯成功")
 
     @_group.command(
-        name=constant.ATTRIBUTE + constant.DELETE,
-        description=_FEATURE + constant.ATTRIBUTE + constant.DELETE,
+        name="屬性刪除",
+        description="刪除屬性",
     )
     @app_commands.checks.has_permissions(manage_guild=True)
     @app_commands.default_permissions(administrator=True)
     @app_commands.describe(
-        target=constant.ATTRIBUTE,
-    )
-    @app_commands.autocomplete(
-        target=Autocomplete.atc_card_attribute_name,
+        target="目標屬性",
     )
     async def _attribute_delete(
         self,
@@ -236,79 +130,17 @@ class CARD_MAIN(Cog_Extension):
     ):
         step = Interaction(interaction)
         await step.first_step()
-        try:
-            doc = await step.find_one(_FEATURE, guild_id=step.guild_id)
-            if doc and doc.get(constant.GUILD_ID, step.guild_id) != step.guild_id:
-                return await step.send(f"資料引入中，禁止使用")
-            attributes: list[dict] = (await step.find_one(_FEATURE)).get(
-                constant.ATTRIBUTE, []
-            )
-            idx = next(
-                (i for i, a in enumerate(attributes) if a[constant.NAME] == target),
-                None,
-            )
-            if idx is None:
-                return await step.send(f"{target} {constant.NOT}{constant.EXIST}")
-            await step.bulk_write(
-                UpdateOne(
-                    _FEATURE,
-                    {"$pull": {constant.ATTRIBUTE: {constant.NAME: target}}},
-                    guild_id=step.guild_id,
-                ),
-                UpdateMany(
-                    constant.RACE,
-                    {"$pull": {constant.ATTRIBUTE: {constant.NAME: target}}},
-                    guild_id=step.guild_id,
-                ),
-            )
-            guilds = await step.db.find(_FEATURE, {constant.INCLUDE: step.guild_id})
-            guilds_ids = [guild[constant.GUILD_ID] for guild in guilds]
-            guilds_ids.append(step.guild_id)
-            await step.db.bulk_write(
-                *[
-                    UpdateMany(
-                        constant.PLAYER,
-                        {
-                            "$unset": {
-                                f"{constant.BASIC}.{idx}": 1,
-                                f"{constant.MAX}.{idx}": 1,
-                                f"{constant.NOW}.{idx}": 1,
-                            }
-                        },
-                        guild_id=guild_id,
-                    )
-                    for guild_id in guilds_ids
-                ],
-                *[
-                    UpdateMany(
-                        constant.PLAYER,
-                        {
-                            "$pull": {
-                                constant.BASIC: None,
-                                constant.MAX: None,
-                                constant.NOW: None,
-                            }
-                        },
-                        guild_id=guild_id,
-                    )
-                    for guild_id in guilds_ids
-                ],
-            )
-            return await step.send(f"{constant.DELETE} {constant.SUCCESS}")
-        except AppError as e:
-            return await step.send(e)
-        except Exception as e:
-            raise e
+        attribute = await self.db.find_one(
+            feature=ATTRIBUTE, query={NAME: target, GUILD_ID: step.guild_id}
+        )
+        if not attribute:
+            return await step.send("查無目標屬性")
+        await self.db.delete_one(feature=ATTRIBUTE, query={}, id=attribute[ID])
+        return await step.send(f"刪除成功")
 
     @_group.command(
-        name=constant.ATTRIBUTE + constant.SHOW,
-        description=constant.ATTRIBUTE + constant.SHOW,
-    )
-    @app_commands.describe(
-        target=constant.ATTRIBUTE,
-    )
-    @app_commands.autocomplete(
-        target=Autocomplete.atc_card_attribute_name,
+        name="屬性展示",
+        description="展示屬性",
     )
     async def _attribute_show(
         self,
@@ -317,26 +149,19 @@ class CARD_MAIN(Cog_Extension):
     ):
         step = Interaction(interaction)
         await step.first_step()
-        doc = await step.find_one(_FEATURE, guild_id=step.guild_id)
-        attributes: list[dict] = doc.get(constant.ATTRIBUTE, [])
-        if not attributes:
-            return await step.send(f"{target} {constant.NOT}{constant.EXIST}")
-        attribute = next(
-            (attr for attr in attributes if attr.get(constant.NAME) == target), {}
+        attribute = await self.db.find_one(
+            feature=ATTRIBUTE, query={NAME: target, GUILD_ID: step.guild_id}
         )
-        name = attribute.get(constant.NAME, UNKNOWN)
-        value = attribute.get(constant.VALUE, UNKNOWN)
-        description = attribute.get(constant.DESCRIPTION, UNKNOWN)
-        return await step.send(
-            f"{name}:{value}\n{constant.DESCRIPTION}:\n{description}"
-        )
+        if not attribute:
+            return await step.send("查無目標屬性")
+        name = attribute.get(NAME, "未知")
+        value = attribute.get(DEFAULT, "未知")
+        description = attribute.get(DESCRIPTION, "未知")
+        return await step.send(f"{name}:{value}\n描述：\n{description}")
 
-    @_group.command(name=constant.SHOW, description=constant.SHOW + _FEATURE)
+    @_group.command(name="展示", description="展示卡片")
     @app_commands.describe(
-        guild=constant.GUILD,
-    )
-    @app_commands.autocomplete(
-        guild=Autocomplete.atc_card_guild_id,
+        guild="伺服器",
     )
     async def _show(
         self,
@@ -345,10 +170,11 @@ class CARD_MAIN(Cog_Extension):
     ):
         step = Interaction(interaction)
         await step.first_step()
-        embed = await step.card_show(
-            guild_id=int(guild) if guild and guild.isdigit() else step.guild_id
+        guild_id = int(guild) if guild and guild.isdigit() else step.guild_id
+        card = await self.db.find_one(feature=CARD, query={}, id=guild_id)
+        return await step.send(
+            f"# 伺服器：{step.bot.get_guild_name(guild_id)}\n規則{card.get(RULES)}"
         )
-        return await step.send(embed=embed)
 
 
 async def setup(bot: Bot):

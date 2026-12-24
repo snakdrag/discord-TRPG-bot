@@ -57,6 +57,8 @@ class ROLE_MAIN(Cog_Extension):
         role = await self.db.find_one(
             feature=ROLE, query={NAME: target, USER_ID: step.user_id}
         )
+        if not role:
+            return await step.send("查無目標角色")
         role_id = role[ID]
         roles = await self.db.find(feature=ROLE, query={USER_ID: step.user_id})
         if name in [r[NAME] for r in roles if r[ID] != role_id]:
