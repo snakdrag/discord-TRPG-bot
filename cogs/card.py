@@ -14,7 +14,7 @@ class CARD_MAIN(Cog_Extension):
     @app_commands.checks.has_permissions(manage_guild=True)
     @app_commands.default_permissions(administrator=True)
     @app_commands.describe(
-        rule="規則",
+        rules="規則",
     )
     async def _set(
         self,

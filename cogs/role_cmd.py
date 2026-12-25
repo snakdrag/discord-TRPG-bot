@@ -55,7 +55,9 @@ class ROLE_CMD(Cog_Extension):
             return await step.send("查無資料")
         if interaction.user.id != message_data[USER_ID]:
             return await step.send("你不是使用者")
-        return await interaction.response.send_modal(EditMessageModal(Message(message)))
+        return await interaction.response.send_modal(
+            EditMessageModal(Message(self.db, message))
+        )
 
     async def _delete_role_message(
         self, interaction: discord.Interaction, message: discord.Message

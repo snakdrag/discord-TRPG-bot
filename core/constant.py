@@ -9,7 +9,7 @@ NAME = "name"
 CALL = "call"
 URL = "url"
 
-ID = "id"
+ID = "_id"
 
 USER_ID = "user_id"
 GUILD_ID = "guild_id"

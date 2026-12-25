@@ -95,6 +95,19 @@ class ROLE_MAIN(Cog_Extension):
         await self.db.delete_one(
             feature=ROLE, query={NAME: target, USER_ID: step.user_id}
         )
+        for player in await self.db.find(
+            feature=PLAYER,
+            query={NAME: target, USER_ID: step.user_id},
+        ):
+            player_id = str(player[ID])
+            await self.db.update_many(
+                feature=ATTRIBUTE,
+                query={GUILD_ID: player[GUILD_ID]},
+                update={"$unset": {f"{PLAYER}.{player_id}": ""}},
+            )
+        await self.db.delete_many(
+            feature=PLAYER, query={NAME: target, USER_ID: step.user_id}
+        )
         return await step.send(f"{target}刪除成功")
 
 
