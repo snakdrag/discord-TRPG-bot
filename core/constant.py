@@ -23,3 +23,8 @@ RULES = "rules"
 
 INT = "int"
 FLOAT = "float"
+
+ARMORS = "armors"
+SKILLS = "skills"
+STATES = "states"
+ITEMS = "items"

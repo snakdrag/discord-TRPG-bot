@@ -17,16 +17,19 @@ guild_id:
 name: str
 default: int
 description: str
-max: list[int]
-now: list[int]
-basic: list[int]
+player: dict[playerID, dict]
+```
+max: int // 將角色卡數值資料統一直接存到屬性資料中
+now: int // 將角色卡數值資料統一直接存到屬性資料中
+basic: int // 將角色卡數值資料統一直接存到屬性資料中
+```
 
 playerData
 
 id:
 name: str
 user_id:
-
+guild_id: 
 skills: list[dict]
 ```
 name: str
@@ -73,18 +76,3 @@ name: str
 call: str
 url: str
 user_id:
-
-// 耐久為可累積承受的傷害總量與造成的傷害總量最大值
-
-狀態格式（字串）：
-
-// 狀態賦予後若來源非自身則該來源的數值自動轉為固定值不再受其影響
-
-回合開始時：「影響」
-回合結束時：「影響」
-
-影響格式（字串）：
-
-「受影響目標的屬性」+=「影響來源的屬性」;
-「受影響目標的屬性」-=「影響來源的屬性」;
-賦予狀態(「字串」,「狀態」)
